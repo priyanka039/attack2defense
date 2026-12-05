@@ -355,12 +355,19 @@ export function AttackLab() {
     if (live && debounced) void run(debounced);
   }, [debounced, live, comparing, settings.compareId]);
 
-  async function pickRandom() {
+  async function pickRandom(className: string = pickClass) {
     try {
-      setSource({ type: "sample", index: await randomIndex(pickClass || undefined) });
+      setSource({ type: "sample", index: await randomIndex(className || undefined) });
     } catch (caught) {
       setProblem(toProblem(caught));
     }
+  }
+
+  function onPickClass(event: ChangeEvent<HTMLSelectElement>) {
+    const next = event.target.value;
+    setPickClass(next);
+    // Selecting a class should load that class immediately — not only filter "New image".
+    void pickRandom(next);
   }
 
   function onUpload(event: ChangeEvent<HTMLInputElement>) {
@@ -463,13 +470,13 @@ export function AttackLab() {
 
           <div className="space-y-3 border-t border-line pt-5">
             <StepHeader step={2} title="Choose an image">
-              A random CIFAR-10 test image the model never trained on.
+              Pick a CIFAR-10 class to load a random test image of that class.
             </StepHeader>
             <div className="flex gap-2">
               <label htmlFor="pick-class" className="sr-only">
-                Class to pick from
+                Image class
               </label>
-              <select id="pick-class" className="input" value={pickClass} onChange={(event) => setPickClass(event.target.value)}>
+              <select id="pick-class" className="input" value={pickClass} onChange={onPickClass}>
                 <option value="">Any class</option>
                 {CLASSES.map((name) => (
                   <option key={name} value={name}>
@@ -477,10 +484,16 @@ export function AttackLab() {
                   </option>
                 ))}
               </select>
-              <Button variant="secondary" onClick={pickRandom} className="shrink-0">
+              <Button variant="secondary" onClick={() => void pickRandom()} className="shrink-0">
                 New image
               </Button>
             </div>
+            {item?.true_label && source.type === "sample" && (
+              <p className="text-xs text-muted">
+                Showing a test <span className="font-medium text-ink">{item.true_label}</span>
+                {pickClass && pickClass !== item.true_label ? " (loading…)" : ""}.
+              </p>
+            )}
             <details className="group text-sm">
               <summary className="cursor-pointer text-muted hover:text-ink">
                 <span className="mr-1 inline-block transition-transform group-open:rotate-90" aria-hidden="true">
