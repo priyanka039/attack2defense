@@ -10,6 +10,8 @@
 
 Attack2Defense trains a CIFAR-10 image classifier, attacks it with **FGSM** and **PGD** (changing every pixel by at most 2 brightness levels out of 255), and defends it with **adversarial training**. Everything runs from a guided web app or the command line.
 
+Tests live in the tests folder.
+
 ![Start here page: the project question and the headline result](docs/screenshots/readme-guide.png)
 
 | ResNet-18 on 10,000 test images | Clean images | After a PGD attack |
